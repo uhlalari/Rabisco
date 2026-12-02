@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="canvas_surface_description">Área de desenho</string>
+
+    <string name="brush_technical_pen">Caneta técnica</string>
+    <string name="brush_pencil">Lápis</string>
+    <string name="brush_calligraphy">Pena caligráfica</string>
+    <string name="brush_highlighter">Marca-texto</string>
+    <string name="brush_eraser">Borracha</string>
+
+    <string name="action_undo">Desfazer</string>
+    <string name="action_redo">Refazer</string>
+    <string name="action_clear">Limpar tela</string>
+    <string name="action_export">Salvar na galeria</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_reset_view">Voltar ao zoom 100%</string>
+
+    <string name="size_label">Tamanho</string>
+
+    <string name="settings_title">Ajustes do pincel</string>
+    <string name="settings_stabilizer">Estabilizador de traço</string>
+    <string name="settings_symmetry">Simetria</string>
+    <string name="settings_stylus_only">Só a S Pen desenha</string>
+    <string name="settings_stylus_only_hint">Dedos fazem gestos e a palma da mão é ignorada</string>
+    <string name="settings_zen">Modo zen</string>
+    <string name="settings_zen_hint">Esconde as ferramentas enquanto a caneta toca a tela</string>
+    <string name="settings_gestures">Gestos: dois dedos desfazem, três refazem, pinça gira e dá zoom. Clique no botão da S Pen no ar para abrir o menu; dois cliques trocam para o pincel anterior. Segure o botão para apagar. Pare a caneta no fim do traço para virar forma perfeita.</string>
+
+    <string name="stabilizer_off">Desligado</string>
+    <string name="stabilizer_low">Leve</string>
+    <string name="stabilizer_medium">Médio</string>
+    <string name="stabilizer_high">Forte</string>
+
+    <string name="symmetry_off">Desligada</string>
+    <string name="symmetry_mirror">Espelho</string>
+    <string name="symmetry_quad">Quatro lados</string>
+    <string name="symmetry_kaleidoscope">Caleidoscópio</string>
+
+    <string name="telemetry_pressure">Pressão %1$d%%</string>
+    <string name="telemetry_tilt">Inclinação %1$d°</string>
+    <string name="telemetry_orientation">Giro %1$d°</string>
+    <string name="telemetry_zoom">%1$d%%</string>
+
+    <string name="export_success">Desenho salvo em Imagens/Rabisco (%1$s)</string>
+    <string name="export_failure">Não foi possível salvar o desenho</string>
+    <string name="export_empty">Desenhe algo antes de salvar</string>
+
+    <string-array name="palette_names">
+        <item>Preto</item>
+        <item>Cinza</item>
+        <item>Branco</item>
+        <item>Vermelho</item>
+        <item>Laranja</item>
+        <item>Amarelo</item>
+        <item>Verde</item>
+        <item>Ciano</item>
+        <item>Azul</item>
+        <item>Roxo</item>
+        <item>Rosa</item>
+        <item>Marrom</item>
+    </string-array>
+</resources>
