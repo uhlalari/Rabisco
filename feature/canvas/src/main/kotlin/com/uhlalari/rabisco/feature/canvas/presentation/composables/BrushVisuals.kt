@@ -51,6 +51,15 @@ internal fun BrushKind.label(): String = stringResource(
     },
 )
 
+/** Nome curto que cabe embaixo do ícone na barra de pincéis. */
+@Composable
+internal fun BrushKind.shortLabel(): String = when (this) {
+    BrushKind.TECHNICAL_PEN -> stringResource(R.string.brush_short_technical_pen)
+    BrushKind.CALLIGRAPHY -> stringResource(R.string.brush_short_calligraphy)
+    BrushKind.BUCKET, BrushKind.FILL -> stringResource(R.string.brush_short_bucket)
+    else -> label()
+}
+
 @Composable
 internal fun StampShape.label(): String = stringResource(
     when (this) {

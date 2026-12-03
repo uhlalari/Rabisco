@@ -79,6 +79,8 @@ data class RabiscoSpacing(
 @Immutable
 data class RabiscoSizes(
     val minTouchTarget: Dp = 48.dp,
+    val labeledTool: Dp = 68.dp,
+    val sizePreview: Dp = 36.dp,
     val toolIcon: Dp = 22.dp,
     val swatch: Dp = 30.dp,
     val swatchRing: Dp = 3.dp,

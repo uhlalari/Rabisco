@@ -1,5 +1,6 @@
 package com.uhlalari.rabisco.core.domain.physics
 
+import com.uhlalari.rabisco.core.domain.geometry.Noise
 import com.uhlalari.rabisco.core.domain.geometry.Vec2
 import com.uhlalari.rabisco.core.domain.model.BrushKind
 import com.uhlalari.rabisco.core.domain.model.BrushSize
@@ -19,12 +20,13 @@ data class Droplet(
     val color: InkColor,
     val bornAtMillis: Long,
     val trail: List<StylusSample> = emptyList(),
+    val moved: Boolean = false,
 ) {
     /** Raio visual da poça, em pixels do documento. */
     val radius: Float get() = sqrt(volume) * RADIUS_PER_SQRT_VOLUME
 
     companion object {
-        const val RADIUS_PER_SQRT_VOLUME = 2.2f
+        const val RADIUS_PER_SQRT_VOLUME = 1.5f
     }
 }
 
@@ -63,7 +65,7 @@ class WetPaint private constructor(val droplets: List<Droplet>) {
             val load = (pressure - POOL_PRESSURE) / (1f - POOL_PRESSURE)
             added += Droplet(
                 position = sample.position,
-                volume = size.value * (0.5f + load * load * 2.5f),
+                volume = size.value * (0.4f + load * load * 1.6f),
                 color = color.opaque(),
                 bornAtMillis = sample.timeMillis,
             )
@@ -96,14 +98,16 @@ class WetPaint private constructor(val droplets: List<Droplet>) {
             var current = drop.copy(volume = drop.volume * (1f - EVAPORATION_PER_SECOND * seconds))
             val age = nowMillis - drop.bornAtMillis
             if (current.volume < MIN_VOLUME || age > MAX_WET_MILLIS) {
-                dried += current.pool()
+                current.pool()?.let(dried::add)
                 current.trailStroke()?.let(dried::add)
                 continue
             }
             if (flowing && current.volume > MIN_FLOW_VOLUME) {
                 val speed = (pull - FLOW_THRESHOLD) * SPEED_PER_MS2 * sqrt(current.volume)
                 val travel = speed * seconds
-                val position = current.position + direction * travel
+                // Um desvio suave e determinístico: a gota contorna a textura do papel em vez de descer reta.
+                val wobble = (Noise.value(current.position, MEANDER_CELL, seed = drop.bornAtMillis.toInt()) - 0.5f) * MEANDER
+                val position = current.position + direction.rotated(wobble) * travel
                 val volume = current.volume - travel * VOLUME_LOST_PER_PX
                 val sample = StylusSample(
                     position = position,
@@ -115,7 +119,7 @@ class WetPaint private constructor(val droplets: List<Droplet>) {
                 } else {
                     current.trail + sample
                 }
-                current = current.copy(position = position, volume = volume, trail = trail)
+                current = current.copy(position = position, volume = volume, trail = trail, moved = true)
                 val under = colorUnder(position)
                 if (under != null && under.alpha > 0 && under.distanceTo(current.color) > MIX_MIN_DIFFERENCE &&
                     !under.isTintOf(current.color)
@@ -158,36 +162,50 @@ class WetPaint private constructor(val droplets: List<Droplet>) {
                 color = color,
                 bornAtMillis = maxOf(other.bornAtMillis, drop.bornAtMillis),
                 trail = if (color == bigger.color) bigger.trail else emptyList(),
+                moved = other.moved || drop.moved,
             )
         }
         return result
     }
 
-    private fun Droplet.pool(): Stroke = Stroke(
-        samples = listOf(StylusSample(position, Pressure.of(1f), timeMillis = bornAtMillis)),
-        brush = BrushKind.WATERCOLOR,
-        color = color,
-        size = BrushSize.of(radius / POOL_WIDTH_FACTOR),
-    )
+    /**
+     * A gota que escorreu termina numa conta mais escura, como a borda que a aquarela deixa ao
+     * secar. A que não andou já faz parte da pincelada e seca sem deixar marca extra.
+     */
+    private fun Droplet.pool(): Stroke? = if (!moved) {
+        null
+    } else {
+        Stroke(
+            samples = listOf(StylusSample(position, Pressure.of(POOL_PRESSURE_DRIED), timeMillis = bornAtMillis)),
+            brush = BrushKind.WATERCOLOR,
+            color = color,
+            size = BrushSize.of(radius * POOL_WIDTH_FACTOR),
+        )
+    }
 
     private fun Droplet.trailStroke(): Stroke? =
         trail.takeIf { it.size >= 2 }?.let {
-            Stroke(it, BrushKind.WATERCOLOR, color, BrushSize.of(radius * TRAIL_WIDTH_FACTOR))
+            Stroke(it, BrushKind.WATERCOLOR, color, BrushSize.of(TRAIL_WIDTH))
         }
 
     companion object {
-        const val POOL_PRESSURE = 0.45f
+        const val POOL_PRESSURE = 0.55f
         const val FLOW_THRESHOLD = 1.6f
-        private const val POOL_SPACING_FACTOR = 2.5f
-        private const val SPEED_PER_MS2 = 9f
-        private const val VOLUME_LOST_PER_PX = 0.035f
+
+        /** Espessura base do rastro; a pressão de cada ponto (o volume que sobrou) afina a ponta. */
+        const val TRAIL_WIDTH = 3f
+        private const val POOL_SPACING_FACTOR = 6f
+        private const val SPEED_PER_MS2 = 2.6f
+        private const val VOLUME_LOST_PER_PX = 0.05f
+        private const val MEANDER = 0.6f
+        private const val MEANDER_CELL = 24f
+        private const val POOL_PRESSURE_DRIED = 0.8f
         private const val EVAPORATION_PER_SECOND = 0.08f
         private const val MIN_VOLUME = 0.6f
         private const val MIN_FLOW_VOLUME = 2.5f
         private const val MAX_WET_MILLIS = 12_000L
-        private const val TRAIL_FULL_VOLUME = 30f
-        private const val TRAIL_WIDTH_FACTOR = 0.35f
-        private const val POOL_WIDTH_FACTOR = 1.5f
+        private const val TRAIL_FULL_VOLUME = 12f
+        private const val POOL_WIDTH_FACTOR = 0.5f
         private const val PICKUP = 0.25f
         private const val MIX_MIN_DIFFERENCE = 24
     }

@@ -1,6 +1,7 @@
 package com.uhlalari.rabisco.feature.canvas.presentation
 
 import com.uhlalari.rabisco.core.domain.haptics.HapticPulse
+import com.uhlalari.rabisco.core.domain.model.BrushKind
 
 sealed interface CanvasEvent {
     data object ColoringPageFailed : CanvasEvent
@@ -10,6 +11,9 @@ sealed interface CanvasEvent {
     data object NothingToExport : CanvasEvent
     data object ShapeSnapped : CanvasEvent
     data object VideoFailed : CanvasEvent
+
+    /** Primeira vez que um pincel com truque (carvão, aquarela) é escolhido: explica como usar. */
+    data class BrushHint(val brush: BrushKind) : CanvasEvent
 
     data class ExportSucceeded(val fileName: String) : CanvasEvent
 

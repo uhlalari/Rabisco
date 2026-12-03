@@ -96,12 +96,35 @@ value class InkColor(val argb: Int) {
 
 @JvmInline
 value class BrushSize private constructor(val value: Float) {
+
+    /**
+     * Posição no controle deslizante, de 0 a 1. A escala é quadrática: metade do controle
+     * cobre de 1 a 16, onde a diferença de um ponto aparece no traço.
+     */
+    val sliderPosition: Float get() = kotlin.math.sqrt((value - MIN) / (MAX - MIN))
+
+    /** Um passo maior; o passo cresce com o tamanho para não precisar de dezenas de toques. */
+    fun larger(): BrushSize = of(kotlin.math.round(value) + stepAt(value))
+
+    fun smaller(): BrushSize = of(kotlin.math.round(value) - stepAt(value - 1f))
+
     companion object {
         const val MIN = 1f
         const val MAX = 64f
         val Default = BrushSize(8f)
 
         fun of(raw: Float): BrushSize = if (raw.isFinite()) BrushSize(raw.coerceIn(MIN, MAX)) else Default
+
+        fun fromSlider(position: Float): BrushSize {
+            val t = if (position.isFinite()) position.coerceIn(0f, 1f) else return Default
+            return of(kotlin.math.round(MIN + (MAX - MIN) * t * t))
+        }
+
+        private fun stepAt(size: Float): Float = when {
+            size < 12f -> 1f
+            size < 32f -> 2f
+            else -> 4f
+        }
     }
 }
 

@@ -96,6 +96,7 @@ class CanvasViewModel(
 
     private val shakeDetector = ShakeDetector()
     private var scatterSeed = 0
+    private val hintsShown = mutableSetOf<BrushKind>()
 
     private var horizonLock: HorizonLock? = null
     private var horizonBase = ViewTransform.Identity
@@ -418,6 +419,7 @@ class CanvasViewModel(
     private fun selectBrush(brush: BrushKind) {
         updateTool { if (it.brush == brush) it else it.copy(brush = brush, previousBrush = it.brush) }
         _state.update { it.copy(radialMenuAnchor = null) }
+        if (brush in HINTED_BRUSHES && hintsShown.add(brush)) _events.trySend(CanvasEvent.BrushHint(brush))
     }
 
     // endregion
@@ -659,6 +661,7 @@ class CanvasViewModel(
     )
 
     private companion object {
+        val HINTED_BRUSHES = setOf(BrushKind.CHARCOAL, BrushKind.WATERCOLOR)
         const val HOLD_TO_SNAP_MS = 550L
         const val HOLD_SLOP_PX = 10f
         const val SNAP_SPACING_PX = 3f

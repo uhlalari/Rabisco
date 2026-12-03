@@ -29,6 +29,7 @@ class CharcoalDustTest {
         assertEquals(BrushKind.DUST, dust.brush)
         assertTrue(dust.samples.isNotEmpty())
         assertTrue(dust.samples.all { kotlin.math.abs(it.position.y - 100f) < 30f })
+        assertTrue(dust.samples.all { it.pressure.value >= 0.25f })
     }
 
     @Test
@@ -50,13 +51,27 @@ class CharcoalDustTest {
     fun `scatter moves dust, smears it and clears faint grains`() {
         val dust = CharcoalDust.generate(charcoal())!!
         val once = CharcoalDust.scatter(listOf(dust), Vec2(0f, -1f), strength = 0.5f, seed = 1).single()
-        assertTrue(once.samples.size <= dust.samples.size)
+        assertTrue(once.samples.size > dust.samples.size)
         assertTrue(once.samples.map { it.position.y }.average() < dust.samples.map { it.position.y }.average())
         assertTrue(once.samples.first().tilt.radians > 0f)
 
         var strokes = listOf(dust)
         repeat(12) { strokes = CharcoalDust.scatter(strokes, Vec2(1f, 0f), 1f, seed = it) }
         assertTrue(strokes.isEmpty())
+    }
+
+    @Test
+    fun `light shake is enough with the default threshold`() {
+        assertNotNull(ShakeDetector().onAcceleration(Vec2(6f, 4f), 0f, 0))
+    }
+
+    @Test
+    fun `strong shake leaves a lighter streak and weak breath does not`() {
+        val dust = CharcoalDust.generate(charcoal())!!
+        val strong = CharcoalDust.scatter(listOf(dust), Vec2(1f, 0f), 1f, seed = 3).single()
+        val weak = CharcoalDust.scatter(listOf(dust), Vec2(1f, 0f), 0.2f, seed = 3).single()
+        assertTrue(strong.samples.size > weak.samples.size)
+        assertTrue(weak.samples.size <= dust.samples.size)
     }
 
     @Test

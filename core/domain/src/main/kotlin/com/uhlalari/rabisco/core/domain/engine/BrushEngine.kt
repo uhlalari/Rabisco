@@ -158,7 +158,7 @@ internal object DustDynamics : BrushDynamics {
     override val geometry = BrushGeometry.PARTICLES
 
     override fun style(from: StylusSample, to: StylusSample, size: BrushSize) =
-        SegmentStyle(width = size.value * (0.6f + to.tilt.normalized * 3f), alpha = to.pressure.value)
+        SegmentStyle(width = size.value * (0.9f + to.tilt.normalized * 2.5f), alpha = to.pressure.value)
 }
 
 internal object StampDynamics : BrushDynamics {

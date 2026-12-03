@@ -38,6 +38,7 @@ internal fun BrushToolbar(
                 ToolButton(
                     icon = brush.icon,
                     contentDescription = brush.label(),
+                    label = brush.shortLabel(),
                     selected = brush == selected,
                     onClick = { onSelect(brush) },
                 )

@@ -32,6 +32,8 @@ class DeviceSensors(private val context: Context) {
 
     private val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager?
     private var listener: SensorEventListener? = null
+    private var linearFallback = false
+    private val lowPass = FloatArray(3) { Float.NaN }
 
     fun start(gravity: Boolean, motion: Boolean, rotation: Boolean, onReading: (SensorReading) -> Unit) {
         stop()
@@ -48,8 +50,14 @@ class DeviceSensors(private val context: Context) {
             sensor?.let { sensorManager.registerListener(callback, it, SensorManager.SENSOR_DELAY_GAME) }
         }
         if (motion) {
-            sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
-                ?.let { sensorManager.registerListener(callback, it, SensorManager.SENSOR_DELAY_GAME) }
+            // Sem acelerômetro linear, o bruto serve: a gravidade é tirada por um filtro passa-alta.
+            linearFallback = false
+            val linear = sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
+            val sensor = linear ?: sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.also {
+                linearFallback = true
+                lowPass.fill(Float.NaN)
+            }
+            sensor?.let { sensorManager.registerListener(callback, it, SensorManager.SENSOR_DELAY_GAME) }
         }
         if (rotation) {
             sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
@@ -65,9 +73,22 @@ class DeviceSensors(private val context: Context) {
     private fun handle(event: SensorEvent, onReading: (SensorReading) -> Unit) {
         val values = event.values
         when (event.sensor.type) {
-            Sensor.TYPE_GRAVITY, Sensor.TYPE_ACCELEROMETER ->
+            Sensor.TYPE_GRAVITY ->
                 // O sensor mede a reação do apoio; a gravidade aponta para o lado oposto.
                 onReading(SensorReading.Gravity(toScreen(-values[0], -values[1])))
+
+            Sensor.TYPE_ACCELEROMETER -> {
+                if (!linearFallback) {
+                    onReading(SensorReading.Gravity(toScreen(-values[0], -values[1])))
+                    return
+                }
+                for (axis in 0..2) {
+                    lowPass[axis] = if (lowPass[axis].isNaN()) values[axis] else lowPass[axis] + LOW_PASS * (values[axis] - lowPass[axis])
+                }
+                val x = values[0] - lowPass[0]
+                val y = values[1] - lowPass[1]
+                onReading(SensorReading.Motion(toScreen(x, y), values[2] - lowPass[2], event.timestamp / 1_000_000))
+            }
 
             Sensor.TYPE_LINEAR_ACCELERATION ->
                 onReading(SensorReading.Motion(toScreen(values[0], values[1]), values[2], event.timestamp / 1_000_000))
@@ -109,5 +130,9 @@ class DeviceSensors(private val context: Context) {
             (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager?)?.defaultDisplay
         }
         return display?.rotation ?: Surface.ROTATION_0
+    }
+
+    private companion object {
+        const val LOW_PASS = 0.1f
     }
 }

@@ -171,6 +171,7 @@ class CanvasToolsViewModelTest {
         assertTrue(state.hasDust)
 
         viewModel.events.test {
+            assertEquals(CanvasEvent.BrushHint(BrushKind.CHARCOAL), awaitItem())
             viewModel.onIntent(CanvasIntent.Blow(1f))
             assertEquals(CanvasEvent.DustScattered, awaitItem())
         }
@@ -212,6 +213,17 @@ class CanvasToolsViewModelTest {
 
         viewModel.onIntent(CanvasIntent.ChangePaperMode(PaperMode.FREE))
         assertNull(state.compassPin)
+    }
+
+    @Test
+    fun `tricky brushes explain themselves only once`() = runTest(dispatcher) {
+        viewModel.events.test {
+            viewModel.onIntent(CanvasIntent.SelectBrush(BrushKind.WATERCOLOR))
+            assertEquals(CanvasEvent.BrushHint(BrushKind.WATERCOLOR), awaitItem())
+            viewModel.onIntent(CanvasIntent.SelectBrush(BrushKind.PENCIL))
+            viewModel.onIntent(CanvasIntent.SelectBrush(BrushKind.WATERCOLOR))
+            expectNoEvents()
+        }
     }
 
     private class FakePaper : PaperReader {

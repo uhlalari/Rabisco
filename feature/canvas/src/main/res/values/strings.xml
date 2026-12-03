@@ -13,6 +13,13 @@
     <string name="brush_bucket">Balde de tinta</string>
     <string name="brush_smudge">Esfuminho</string>
     <string name="brush_dust">Pó de carvão</string>
+    <string name="brush_short_technical_pen">Caneta</string>
+    <string name="brush_short_calligraphy">Pena</string>
+    <string name="brush_short_bucket">Balde</string>
+    <string name="hint_charcoal">O carvão solta pó em volta do traço. Sacuda o celular para espalhar e fazer sombreado</string>
+    <string name="hint_watercolor">Aperte forte para a tinta formar gotas e incline o celular para ela escorrer</string>
+    <string name="size_smaller">Diminuir tamanho</string>
+    <string name="size_larger">Aumentar tamanho</string>
 
     <string name="stamp_star">Estrela</string>
     <string name="stamp_heart">Coração</string>

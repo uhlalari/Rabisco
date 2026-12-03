@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -30,6 +31,7 @@ import com.uhlalari.rabisco.core.domain.guide.Ruler
 import com.uhlalari.rabisco.core.domain.model.BrushKind
 import com.uhlalari.rabisco.core.domain.model.BrushSize
 import com.uhlalari.rabisco.core.domain.physics.Droplet
+import com.uhlalari.rabisco.core.domain.physics.WetPaint
 import com.uhlalari.rabisco.core.domain.model.Stroke as InkStroke
 import com.uhlalari.rabisco.feature.canvas.R
 import com.uhlalari.rabisco.feature.canvas.input.CanvasInputRouter
@@ -132,13 +134,19 @@ private fun DrawScope.drawActive(active: ActiveStroke, renderer: InkRenderer, pa
 private fun DrawScope.drawDroplets(droplets: List<Droplet>, renderer: InkRenderer) {
     for (drop in droplets) {
         if (drop.trail.size >= 2) {
-            renderer.draw(this, drop.trail, BrushKind.WATERCOLOR, drop.color, BrushSize.of(drop.radius * 0.35f), eraserPreview = null)
+            renderer.draw(this, drop.trail, BrushKind.WATERCOLOR, drop.color, BrushSize.of(WetPaint.TRAIL_WIDTH), eraserPreview = null)
         }
-        drawCircle(drop.color.toComposeColor().copy(alpha = 0.45f), radius = drop.radius, center = drop.position.toOffset())
+        if (!drop.moved) continue
+        // Conta molhada na ponta do rastro: miolo translúcido e borda um pouco mais forte.
+        val ink = drop.color.toComposeColor()
+        val center = drop.position.toOffset()
+        drawCircle(ink.copy(alpha = 0.28f), radius = drop.radius * 0.8f, center = center, blendMode = BlendMode.Multiply)
         drawCircle(
-            Color.White.copy(alpha = 0.35f),
-            radius = drop.radius * 0.3f,
-            center = drop.position.toOffset() - Offset(drop.radius * 0.35f, drop.radius * 0.35f),
+            ink.copy(alpha = 0.35f),
+            radius = drop.radius * 0.8f,
+            center = center,
+            style = Stroke(width = drop.radius * 0.25f),
+            blendMode = BlendMode.Multiply,
         )
     }
 }

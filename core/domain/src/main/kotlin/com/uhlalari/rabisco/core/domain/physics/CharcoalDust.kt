@@ -40,7 +40,7 @@ object CharcoalDust {
                 val offset = (random.nextFloat() * 2f - 1f) * spread * (0.5f + random.nextFloat())
                 particles += StylusSample(
                     position = along + normal * offset,
-                    pressure = Pressure.of(0.15f + random.nextFloat() * 0.35f),
+                    pressure = Pressure.of(0.25f + random.nextFloat() * 0.4f),
                     tilt = Tilt.Upright,
                     timeMillis = to.timeMillis,
                 )
@@ -60,18 +60,27 @@ object CharcoalDust {
         val force = if (strength.isFinite()) strength.coerceIn(0f, 1f) else 0f
         val unit = direction.length().takeIf { it > 0f && direction.isFinite }?.let { direction / it } ?: Vec2(0f, -1f)
         val random = Random(seed)
+        var budget = MAX_PARTICLES - dust.sumOf { it.samples.size }
         return dust.mapNotNull { stroke ->
             if (stroke.brush != BrushKind.DUST) return@mapNotNull stroke
-            val moved = stroke.samples.mapNotNull { particle ->
-                val opacity = particle.pressure.value * (1f - force * FADE_PER_SCATTER) - force * random.nextFloat() * 0.1f
-                if (opacity < MIN_OPACITY) return@mapNotNull null
+            val moved = ArrayList<StylusSample>(stroke.samples.size)
+            for (particle in stroke.samples) {
+                val opacity = particle.pressure.value * (1f - force * FADE_PER_SCATTER) - force * random.nextFloat() * 0.05f
+                if (opacity < MIN_OPACITY) continue
                 val jitter = (random.nextFloat() - 0.5f) * SCATTER_JITTER
                 val distance = stroke.size.value * MAX_TRAVEL_FACTOR * force * (0.4f + random.nextFloat())
-                particle.copy(
-                    position = particle.position + unit.rotated(jitter) * distance,
-                    pressure = Pressure.of(opacity),
-                    tilt = Tilt.of((particle.tilt.radians + force * SMEAR_PER_SCATTER).coerceAtMost(HALF_PI_F)),
-                )
+                val target = particle.position + unit.rotated(jitter) * distance
+                val tilt = Tilt.of((particle.tilt.radians + force * SMEAR_PER_SCATTER).coerceAtMost(HALF_PI_F))
+                // Um rastro mais claro no meio do caminho: o pó arrastado deixa marca, como esfumar com o dedo.
+                if (force >= STREAK_MIN_FORCE && budget > 0 && opacity * STREAK_OPACITY >= MIN_OPACITY) {
+                    budget--
+                    moved += particle.copy(
+                        position = (particle.position + target) / 2f,
+                        pressure = Pressure.of(opacity * STREAK_OPACITY),
+                        tilt = tilt,
+                    )
+                }
+                moved += particle.copy(position = target, pressure = Pressure.of(opacity), tilt = tilt)
             }
             moved.takeIf { it.isNotEmpty() }?.let { Stroke(it, BrushKind.DUST, stroke.color, stroke.size) }
         }
@@ -83,13 +92,16 @@ object CharcoalDust {
         return (first.x * 31f + first.y * 17f + last.x * 13f + last.y * 7f).toInt() xor samples.size
     }
 
-    private const val PARTICLES_PER_WIDTH = 2.2f
-    private const val DUST_SIZE_FACTOR = 0.22f
-    private const val FADE_PER_SCATTER = 0.55f
+    private const val PARTICLES_PER_WIDTH = 3.5f
+    private const val DUST_SIZE_FACTOR = 0.55f
+    private const val FADE_PER_SCATTER = 0.35f
     private const val MIN_OPACITY = 0.04f
-    private const val SCATTER_JITTER = 1.2f
-    private const val MAX_TRAVEL_FACTOR = 14f
-    private const val SMEAR_PER_SCATTER = 0.35f
+    private const val SCATTER_JITTER = 0.9f
+    private const val MAX_TRAVEL_FACTOR = 9f
+    private const val SMEAR_PER_SCATTER = 0.6f
+    private const val STREAK_MIN_FORCE = 0.3f
+    private const val STREAK_OPACITY = 0.45f
+    private const val MAX_PARTICLES = 6_000
 }
 
 /**
@@ -97,8 +109,8 @@ object CharcoalDust {
  * intervalo mínimo entre sacudidas para um chacoalhão não virar dez.
  */
 class ShakeDetector(
-    private val threshold: Float = 9f,
-    private val cooldownMillis: Long = 600L,
+    private val threshold: Float = 7f,
+    private val cooldownMillis: Long = 450L,
 ) {
     private var lastShakeAt = Long.MIN_VALUE / 2
 

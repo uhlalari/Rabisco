@@ -1,6 +1,8 @@
 package com.uhlalari.rabisco.feature.canvas.presentation.composables
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
@@ -18,14 +20,12 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.uhlalari.rabisco.core.designsystem.component.ChromeSurface
 import com.uhlalari.rabisco.core.designsystem.component.ColorSwatch
-import com.uhlalari.rabisco.core.designsystem.component.LabeledSlider
 import com.uhlalari.rabisco.core.designsystem.component.ToolButton
 import com.uhlalari.rabisco.core.designsystem.theme.RabiscoTheme
 import com.uhlalari.rabisco.core.domain.model.BrushSize
 import com.uhlalari.rabisco.core.domain.model.InkColor
 import com.uhlalari.rabisco.feature.canvas.R
 import com.uhlalari.rabisco.feature.canvas.render.toComposeColor
-import kotlin.math.roundToInt
 
 @Composable
 internal fun PaletteBar(
@@ -67,17 +67,19 @@ internal fun PaletteBar(
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LabeledSlider(
-                    label = stringResource(R.string.size_label),
-                    valueText = size.value.roundToInt().toString(),
-                    value = size.value,
-                    valueRange = BrushSize.MIN..BrushSize.MAX,
-                    onValueChange = onSize,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = RabiscoTheme.spacing.md),
-                )
+            SizeControl(
+                size = size,
+                color = selectedColor.toComposeColor(),
+                onSize = onSize,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = RabiscoTheme.spacing.sm),
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 ToolButton(
                     icon = Icons.Outlined.AutoStories,
                     contentDescription = stringResource(R.string.action_coloring),

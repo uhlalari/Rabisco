@@ -27,7 +27,7 @@ class WetPaintTest {
 
     @Test
     fun `heavy pressure pools more paint`() {
-        val light = WetPaint().deposit(listOf(press(0f, 0f, 0.5f)), red, size).droplets.single()
+        val light = WetPaint().deposit(listOf(press(0f, 0f, 0.7f)), red, size).droplets.single()
         val heavy = WetPaint().deposit(listOf(press(0f, 0f, 1f)), red, size).droplets.single()
         assertTrue(heavy.volume > light.volume)
     }
@@ -38,7 +38,8 @@ class WetPaintTest {
         repeat(10) { paint = paint.step(Vec2(0f, 9.8f), 33, nowMillis = 33L * (it + 1)).paint }
         val drop = paint.droplets.single()
         assertTrue(drop.position.y > 110f)
-        assertEquals(100f, drop.position.x, 0.01f)
+        assertEquals(100f, drop.position.x, 15f)
+        assertTrue(drop.moved)
         assertTrue(drop.trail.size > 2)
     }
 
@@ -76,10 +77,17 @@ class WetPaintTest {
     }
 
     @Test
-    fun `dry all and empty steps`() {
+    fun `still drops dry into the stroke without extra marks`() {
         assertTrue(WetPaint().step(Vec2(0f, 9.8f), 33, 0).dried.isEmpty())
         val dried = WetPaint().deposit(listOf(press(0f, 0f, 1f)), red, size).dryAll()
         assertFalse(dried.paint.isWet)
-        assertEquals(1, dried.dried.size)
+        assertTrue(dried.dried.isEmpty())
+    }
+
+    @Test
+    fun `drops are spaced along the stroke`() {
+        val samples = (0..20).map { press(it * 6f, 0f, 1f) }
+        val paint = WetPaint().deposit(samples, red, size)
+        assertTrue(paint.droplets.size in 2..4)
     }
 }

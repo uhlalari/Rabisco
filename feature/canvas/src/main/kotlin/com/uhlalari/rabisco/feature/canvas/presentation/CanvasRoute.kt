@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.uhlalari.rabisco.core.domain.model.BrushKind
 import com.uhlalari.rabisco.core.domain.physics.BlowDetector
 import com.uhlalari.rabisco.feature.canvas.R
 import com.uhlalari.rabisco.feature.canvas.coloring.ColoringPageLoader
@@ -79,6 +81,11 @@ fun CanvasRoute(
                 )
 
                 is CanvasEvent.Haptic -> haptics.play(event.pulse)
+
+                is CanvasEvent.BrushHint -> {
+                    val hint = if (event.brush == BrushKind.CHARCOAL) R.string.hint_charcoal else R.string.hint_watercolor
+                    launch { snackbarHostState.showSnackbar(context.getString(hint), duration = SnackbarDuration.Long) }
+                }
 
                 is CanvasEvent.ExportSucceeded ->
                     launch { snackbarHostState.showSnackbar(context.getString(R.string.export_success, event.fileName)) }
