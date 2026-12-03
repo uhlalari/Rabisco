@@ -1,8 +1,10 @@
 package com.uhlalari.rabisco.feature.canvas.presentation.composables
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
@@ -16,6 +18,7 @@ import com.uhlalari.rabisco.core.designsystem.theme.RabiscoTheme
 import com.uhlalari.rabisco.core.domain.model.BrushKind
 import com.uhlalari.rabisco.feature.canvas.R
 
+/** Barra de pincéis. Rola na horizontal quando a tela não comporta todas as ferramentas. */
 @Composable
 internal fun BrushToolbar(
     selected: BrushKind,
@@ -27,8 +30,11 @@ internal fun BrushToolbar(
     modifier: Modifier = Modifier,
 ) {
     ChromeSurface(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BrushKind.entries.forEach { brush ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            BrushKind.Toolbar.forEach { brush ->
                 ToolButton(
                     icon = brush.icon,
                     contentDescription = brush.label(),

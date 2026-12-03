@@ -13,6 +13,18 @@
     <!-- Esconde janelas sobrepostas de outros apps enquanto o Rabisco está aberto (anti-tapjacking). -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
+    <!-- Textura tátil de cada pincel (micro-pulsos do VibrationEffect.Composition). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+        Opcional, pedida só ao ligar "Assoprar o pó": lê apenas o volume para perceber o sopro.
+        Nada é gravado e, sem permissão de rede, nada sai do aparelho.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <application
         android:name=".RabiscoApplication"
         android:allowBackup="false"

@@ -23,8 +23,21 @@ internal class FingerGestureTracker(
     private var lastCentroid = Vec2.Zero
     private var lastSpan = 0f
     private var lastAngle = 0f
+    private var twoFingersSince = NOT_TWO_FINGERS
+
+    /**
+     * Dois dedos parados por [RULER_HOLD_MS]: em vez de pinça, o usuário está apoiando a régua.
+     */
+    fun isHoldingTwoFingers(event: MotionEvent): Boolean =
+        active && !moved && event.pointerCount == 2 && twoFingersSince != NOT_TWO_FINGERS &&
+            event.eventTime - twoFingersSince >= RULER_HOLD_MS
 
     fun onTouchEvent(event: MotionEvent) {
+        twoFingersSince = when {
+            event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 2 -> event.eventTime
+            event.pointerCount != 2 || event.actionMasked == MotionEvent.ACTION_POINTER_UP -> NOT_TWO_FINGERS
+            else -> twoFingersSince
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 active = true
@@ -116,5 +129,7 @@ internal class FingerGestureTracker(
         const val NO_EXCLUSION = -1
         const val TAP_TIMEOUT_MS = 250L
         const val MIN_SPAN = 1f
+        const val NOT_TWO_FINGERS = -1L
+        const val RULER_HOLD_MS = 300L
     }
 }

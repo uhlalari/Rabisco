@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.SlowMotionVideo
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,13 +38,26 @@ internal fun PaletteBar(
     onSize: (Float) -> Unit,
     onClear: () -> Unit,
     onExport: () -> Unit,
+    onColoring: () -> Unit,
+    onReplay: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val names = stringArrayResource(R.array.palette_names)
+    val custom = selectedColor !in colors
     ChromeSurface(modifier = modifier) {
         Column {
             LazyRow {
+                if (custom) {
+                    item(key = "picked") {
+                        ColorSwatch(
+                            color = selectedColor.toComposeColor(),
+                            contentDescription = stringResource(R.string.picked_color),
+                            selected = true,
+                            onClick = { onColor(selectedColor) },
+                        )
+                    }
+                }
                 itemsIndexed(colors, key = { _, color -> color.argb }) { index, color ->
                     ColorSwatch(
                         color = color.toComposeColor(),
@@ -62,6 +77,17 @@ internal fun PaletteBar(
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = RabiscoTheme.spacing.md),
+                )
+                ToolButton(
+                    icon = Icons.Outlined.AutoStories,
+                    contentDescription = stringResource(R.string.action_coloring),
+                    onClick = onColoring,
+                )
+                ToolButton(
+                    icon = Icons.Outlined.SlowMotionVideo,
+                    contentDescription = stringResource(R.string.action_replay),
+                    enabled = canClear,
+                    onClick = onReplay,
                 )
                 ToolButton(
                     icon = Icons.Outlined.DeleteSweep,

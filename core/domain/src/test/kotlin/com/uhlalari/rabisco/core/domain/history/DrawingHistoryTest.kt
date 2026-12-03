@@ -77,4 +77,16 @@ class DrawingHistoryTest {
     fun `limit must be positive`() {
         DrawingHistory(limit = 0)
     }
+
+    @Test
+    fun `replace swaps strokes in place and undoes in one step`() {
+        val a = stroke()
+        val dust = stroke()
+        val c = stroke()
+        val moved = stroke()
+        val history = DrawingHistory().add(listOf(a, dust, c)).replace(listOf(dust), listOf(moved))
+        assertEquals(listOf(a, moved, c), history.strokes)
+        assertEquals(listOf(a, dust, c), history.undo().strokes)
+        assertSame(history, history.replace(listOf(stroke()), emptyList()))
+    }
 }

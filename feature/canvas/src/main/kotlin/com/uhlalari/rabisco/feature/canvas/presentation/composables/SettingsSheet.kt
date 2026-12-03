@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -23,16 +26,25 @@ import com.uhlalari.rabisco.core.designsystem.component.OptionChip
 import com.uhlalari.rabisco.core.designsystem.theme.RabiscoTheme
 import com.uhlalari.rabisco.core.domain.engine.StabilizerLevel
 import com.uhlalari.rabisco.core.domain.engine.SymmetryMode
+import com.uhlalari.rabisco.core.domain.stamp.StampShape
 import com.uhlalari.rabisco.feature.canvas.R
+import com.uhlalari.rabisco.feature.canvas.presentation.PaperMode
 import com.uhlalari.rabisco.feature.canvas.presentation.ToolSettings
 
 @Composable
 internal fun SettingsSheet(
     tool: ToolSettings,
+    videoProgress: Float?,
     onStabilizer: (StabilizerLevel) -> Unit,
     onSymmetry: (SymmetryMode) -> Unit,
+    onStamp: (StampShape) -> Unit,
+    onPaperMode: (PaperMode) -> Unit,
     onToggleStylusOnly: () -> Unit,
     onToggleZen: () -> Unit,
+    onToggleHaptics: () -> Unit,
+    onToggleShake: () -> Unit,
+    onToggleBlow: () -> Unit,
+    onShareTimelapse: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val spacing = RabiscoTheme.spacing
@@ -63,6 +75,27 @@ internal fun SettingsSheet(
                 onSelect = onSymmetry,
             )
 
+            ChoiceGroup(
+                title = stringResource(R.string.settings_stamp),
+                options = StampShape.entries,
+                selected = tool.stamp,
+                label = { it.label() },
+                onSelect = onStamp,
+            )
+
+            ChoiceGroup(
+                title = stringResource(R.string.settings_paper),
+                options = PaperMode.entries,
+                selected = tool.paperMode,
+                label = { it.label() },
+                onSelect = onPaperMode,
+            )
+            Text(
+                text = stringResource(R.string.settings_paper_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = RabiscoTheme.colors.onChromeMuted,
+            )
+
             ToggleRow(
                 title = stringResource(R.string.settings_stylus_only),
                 hint = stringResource(R.string.settings_stylus_only_hint),
@@ -76,6 +109,41 @@ internal fun SettingsSheet(
                 checked = tool.zenMode,
                 onToggle = onToggleZen,
             )
+
+            ToggleRow(
+                title = stringResource(R.string.settings_haptics),
+                hint = stringResource(R.string.settings_haptics_hint),
+                checked = tool.hapticTexture,
+                onToggle = onToggleHaptics,
+            )
+
+            ToggleRow(
+                title = stringResource(R.string.settings_shake),
+                hint = stringResource(R.string.settings_shake_hint),
+                checked = tool.shakeToClean,
+                onToggle = onToggleShake,
+            )
+
+            ToggleRow(
+                title = stringResource(R.string.settings_blow),
+                hint = stringResource(R.string.settings_blow_hint),
+                checked = tool.blowToClean,
+                onToggle = onToggleBlow,
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(RabiscoTheme.spacing.sm)) {
+                Text(stringResource(R.string.settings_timelapse), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = stringResource(R.string.settings_timelapse_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RabiscoTheme.colors.onChromeMuted,
+                )
+                if (videoProgress != null) {
+                    LinearProgressIndicator(progress = { videoProgress }, modifier = Modifier.fillMaxWidth())
+                } else {
+                    FilledTonalButton(onClick = onShareTimelapse) { Text(stringResource(R.string.action_share_timelapse)) }
+                }
+            }
 
             Text(
                 text = stringResource(R.string.settings_gestures),
@@ -136,5 +204,15 @@ private fun SymmetryMode.label(): String = stringResource(
         SymmetryMode.MIRROR -> R.string.symmetry_mirror
         SymmetryMode.QUAD -> R.string.symmetry_quad
         SymmetryMode.KALEIDOSCOPE -> R.string.symmetry_kaleidoscope
+        SymmetryMode.SPIRAL -> R.string.symmetry_spiral
+    },
+)
+
+@Composable
+private fun PaperMode.label(): String = stringResource(
+    when (this) {
+        PaperMode.FREE -> R.string.paper_free
+        PaperMode.HORIZON -> R.string.paper_horizon
+        PaperMode.COMPASS -> R.string.paper_compass
     },
 )

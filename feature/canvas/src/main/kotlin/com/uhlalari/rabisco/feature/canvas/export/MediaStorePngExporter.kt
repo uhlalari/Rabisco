@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import com.uhlalari.rabisco.core.domain.export.DrawingExporter
 import com.uhlalari.rabisco.core.domain.export.ExportResult
@@ -31,6 +32,7 @@ import java.util.Locale
 class MediaStorePngExporter(
     private val resolver: ContentResolver,
     private val renderer: InkRenderer,
+    private val lineArt: () -> ImageBitmap? = { null },
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Date = ::Date,
 ) : DrawingExporter {
@@ -39,7 +41,8 @@ class MediaStorePngExporter(
         withContext(ioDispatcher) {
             if (strokes.isEmpty() || width <= 0 || height <= 0) return@withContext ExportResult.Failure
             val fileName = "rabisco_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(now())}.png"
-            val bitmap = DocumentRasterizer.flatten(renderer, strokes, width, height, Color.White).asAndroidBitmap()
+            val bitmap = DocumentRasterizer.flatten(renderer, strokes, width, height, Color.White, lineArt())
+                .asAndroidBitmap()
             val pending = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                 put(MediaStore.Images.Media.MIME_TYPE, "image/png")

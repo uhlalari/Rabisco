@@ -7,6 +7,41 @@
     <string name="brush_calligraphy">Pena caligráfica</string>
     <string name="brush_highlighter">Marca-texto</string>
     <string name="brush_eraser">Borracha</string>
+    <string name="brush_watercolor">Aquarela</string>
+    <string name="brush_charcoal">Carvão</string>
+    <string name="brush_stamp">Carimbo</string>
+    <string name="brush_bucket">Balde de tinta</string>
+    <string name="brush_smudge">Esfuminho</string>
+    <string name="brush_dust">Pó de carvão</string>
+
+    <string name="stamp_star">Estrela</string>
+    <string name="stamp_heart">Coração</string>
+    <string name="stamp_flower">Flor</string>
+    <string name="stamp_sun">Sol</string>
+    <string name="stamp_house">Casinha</string>
+    <string name="stamp_cloud">Nuvem</string>
+
+    <string name="paper_free">Livre</string>
+    <string name="paper_horizon">Horizonte travado</string>
+    <string name="paper_compass">Compasso</string>
+
+    <string name="picked_color">Cor capturada</string>
+    <string name="action_coloring">Desenhos para colorir</string>
+    <string name="action_replay">Assistir o desenho</string>
+    <string name="action_stop_replay">Parar o replay</string>
+    <string name="action_share_timelapse">Compartilhar vídeo do desenho</string>
+
+    <string name="coloring_title">Desenhos para colorir</string>
+    <string name="coloring_hint">O contorno fica por cima da tinta: pinte à vontade que a linha não some. O balde enche as áreas fechadas.</string>
+    <string name="coloring_gallery">Escolher da galeria</string>
+    <string name="coloring_blank">Folha em branco</string>
+    <string name="coloring_house">Casinha, sol e montanhas</string>
+    <string name="coloring_picked">Da galeria</string>
+    <string name="coloring_failure">Não foi possível abrir essa imagem</string>
+
+    <string name="video_failure">Não foi possível gerar o vídeo</string>
+    <string name="video_saved">Vídeo salvo em Filmes/Rabisco</string>
+    <string name="blow_permission_denied">Sem o microfone o sopro não funciona, mas sacudir o celular ainda espalha o pó</string>
 
     <string name="action_undo">Desfazer</string>
     <string name="action_redo">Refazer</string>
@@ -24,7 +59,18 @@
     <string name="settings_stylus_only_hint">Dedos fazem gestos e a palma da mão é ignorada</string>
     <string name="settings_zen">Modo zen</string>
     <string name="settings_zen_hint">Esconde as ferramentas enquanto a caneta toca a tela</string>
-    <string name="settings_gestures">Gestos: dois dedos desfazem, três refazem, pinça gira e dá zoom. Clique no botão da S Pen no ar para abrir o menu; dois cliques trocam para o pincel anterior. Segure o botão para apagar. Pare a caneta no fim do traço para virar forma perfeita.</string>
+    <string name="settings_stamp">Carimbo</string>
+    <string name="settings_paper">Folha</string>
+    <string name="settings_paper_hint">Horizonte travado gira a folha na tela para ela ficar parada no mundo. Compasso põe um alfinete no centro da tela: o raio trava ao encostar a caneta, e girar o celular com a caneta parada também traça o arco.</string>
+    <string name="settings_haptics">Textura tátil</string>
+    <string name="settings_haptics_hint">Cada pincel vibra de um jeito: lápis arranha, carvão é áspero, a pena é lisa</string>
+    <string name="settings_shake">Sacudir espalha o pó</string>
+    <string name="settings_shake_hint">Uma sacudida leve espalha o pó do carvão e cria sombreado</string>
+    <string name="settings_blow">Assoprar o pó</string>
+    <string name="settings_blow_hint">Usa só o volume do microfone para perceber o sopro. Nada é gravado</string>
+    <string name="settings_timelapse">Time-lapse</string>
+    <string name="settings_timelapse_hint">O replay redesenha a obra traço por traço. O vídeo só é gerado se você quiser compartilhar</string>
+    <string name="settings_gestures">Gestos: dois dedos desfazem, três refazem, pinça gira e dá zoom. Dois dedos parados viram uma régua; com a caneta perto, a régua aparece na hora. Clique no botão da S Pen no ar para abrir o menu; dois cliques trocam para o pincel anterior. Segure o botão no ar e solte para capturar a cor. Segure o botão desenhando para apagar; com a caneta inclinada, ele esfuma. Pare a caneta no fim do traço para virar forma perfeita.</string>
 
     <string name="stabilizer_off">Desligado</string>
     <string name="stabilizer_low">Leve</string>
@@ -35,6 +81,7 @@
     <string name="symmetry_mirror">Espelho</string>
     <string name="symmetry_quad">Quatro lados</string>
     <string name="symmetry_kaleidoscope">Caleidoscópio</string>
+    <string name="symmetry_spiral">Espiral</string>
 
     <string name="telemetry_pressure">Pressão %1$d%%</string>
     <string name="telemetry_tilt">Inclinação %1$d°</string>

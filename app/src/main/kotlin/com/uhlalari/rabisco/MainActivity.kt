@@ -27,6 +27,8 @@ class MainActivity : ComponentActivity() {
                 CanvasRoute(
                     viewModelFactory = container.canvasViewModelFactory,
                     renderer = container.inkRenderer,
+                    documentCanvas = container.documentCanvas,
+                    coloringPages = container.coloringPages,
                 )
             }
         }

@@ -2,6 +2,7 @@ package com.uhlalari.rabisco.feature.canvas.input
 
 import android.view.InputDevice
 import android.view.MotionEvent
+import com.uhlalari.rabisco.core.domain.geometry.Vec2
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -147,5 +148,37 @@ class CanvasInputRouterTest {
     fun `hover exit is forwarded`() {
         router.onHoverEvent(event(MotionEvent.ACTION_HOVER_EXIT, pen))
         assertEquals(CanvasInput.HoverExit, emitted.single())
+    }
+
+    @Test
+    fun `two fingers under a hovering pen place the ruler`() {
+        router.onHoverEvent(event(MotionEvent.ACTION_HOVER_ENTER, pen))
+        router.onTouchEvent(event(MotionEvent.ACTION_DOWN, finger))
+        router.onTouchEvent(event(pointerAction(MotionEvent.ACTION_POINTER_DOWN, 1), finger, finger2))
+        assertEquals(CanvasInput.RulerPlace(Vec2(100f, 100f), Vec2(200f, 100f)), emitted.last())
+
+        router.onTouchEvent(event(pointerAction(MotionEvent.ACTION_POINTER_UP, 1), finger, finger2))
+        assertEquals(CanvasInput.RulerLift, emitted.last())
+    }
+
+    @Test
+    fun `pen keeps drawing while fingers hold the ruler`() {
+        router.onTouchEvent(event(MotionEvent.ACTION_DOWN, pen))
+        router.onTouchEvent(event(pointerAction(MotionEvent.ACTION_POINTER_DOWN, 1), pen, finger))
+        router.onTouchEvent(event(pointerAction(MotionEvent.ACTION_POINTER_DOWN, 2), pen, finger, finger2))
+        assertTrue(emitted.first() is CanvasInput.StylusDown)
+        assertEquals(CanvasInput.RulerPlace(Vec2(100f, 100f), Vec2(200f, 100f)), emitted.last())
+    }
+
+    @Test
+    fun `holding the side button in the air reports time and releases long`() {
+        val button = MotionEvent.BUTTON_STYLUS_PRIMARY
+        router.onHoverEvent(event(MotionEvent.ACTION_HOVER_ENTER, pen, time = 0, buttons = button))
+        router.onHoverEvent(event(MotionEvent.ACTION_HOVER_MOVE, pen, time = 400, buttons = button))
+        assertEquals(400L, (emitted.last() as CanvasInput.Hover).sideButtonHeldMillis)
+
+        router.onHoverEvent(event(MotionEvent.ACTION_HOVER_MOVE, pen, time = 2_000))
+        assertTrue(emitted.any { it is CanvasInput.SideButtonLongRelease })
+        assertTrue(emitted.none { it is CanvasInput.SideButtonClick })
     }
 }

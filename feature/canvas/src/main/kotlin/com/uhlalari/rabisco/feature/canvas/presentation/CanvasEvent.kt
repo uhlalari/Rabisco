@@ -1,9 +1,21 @@
 package com.uhlalari.rabisco.feature.canvas.presentation
 
+import com.uhlalari.rabisco.core.domain.haptics.HapticPulse
+
 sealed interface CanvasEvent {
+    data object ColoringPageFailed : CanvasEvent
+    data object ColorPicked : CanvasEvent
+    data object DustScattered : CanvasEvent
     data object ExportFailed : CanvasEvent
     data object NothingToExport : CanvasEvent
     data object ShapeSnapped : CanvasEvent
+    data object VideoFailed : CanvasEvent
 
     data class ExportSucceeded(val fileName: String) : CanvasEvent
+
+    /** Micro-pulso da textura tátil do pincel ou da raspagem na régua. */
+    data class Haptic(val pulse: HapticPulse) : CanvasEvent
+
+    /** Vídeo do time-lapse pronto para compartilhar. */
+    data class VideoReady(val uri: String) : CanvasEvent
 }

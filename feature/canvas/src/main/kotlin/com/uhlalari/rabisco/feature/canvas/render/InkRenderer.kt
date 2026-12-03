@@ -2,13 +2,18 @@ package com.uhlalari.rabisco.feature.canvas.render
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.uhlalari.rabisco.core.domain.engine.BrushBlend
 import com.uhlalari.rabisco.core.domain.engine.BrushEngine
+import com.uhlalari.rabisco.core.domain.engine.BrushGeometry
+import com.uhlalari.rabisco.core.domain.fill.RegionMask
+import com.uhlalari.rabisco.core.domain.geometry.Vec2
 import com.uhlalari.rabisco.core.domain.model.BrushKind
 import com.uhlalari.rabisco.core.domain.model.BrushSize
 import com.uhlalari.rabisco.core.domain.model.InkColor
@@ -22,12 +27,12 @@ import kotlin.math.min
  *
  * Pincéis translúcidos são desenhados numa camada própria com `BlendMode.Src`: cada
  * segmento substitui o anterior em vez de somar alfa, então as juntas não viram "contas"
- * escuras. A camada é composta no papel uma vez só (com `Multiply` no marca-texto).
+ * escuras. A camada é composta no papel uma vez só (com `Multiply` no marca-texto e na aquarela).
  */
 class InkRenderer(private val engine: BrushEngine) {
 
     fun draw(scope: DrawScope, stroke: Stroke) =
-        draw(scope, stroke.samples, stroke.brush, stroke.color, stroke.size, eraserPreview = null)
+        draw(scope, stroke.samples, stroke.brush, stroke.color, stroke.size, eraserPreview = null, region = stroke.region)
 
     /**
      * @param eraserPreview quando não nulo, a borracha é pintada com essa cor (a do papel) em
@@ -40,22 +45,41 @@ class InkRenderer(private val engine: BrushEngine) {
         color: InkColor,
         size: BrushSize,
         eraserPreview: Color?,
+        region: RegionMask? = null,
     ) {
-        if (samples.isEmpty()) return
         val dynamics = engine.dynamicsOf(brush)
         val ink = color.toComposeColor()
+        when (dynamics.geometry) {
+            BrushGeometry.REGION -> region?.let { scope.drawRegion(it, ink) }
+            BrushGeometry.POLYGON -> scope.drawPolygon(samples, ink)
+            BrushGeometry.PARTICLES -> scope.drawParticles(samples, brush, size, ink)
+            BrushGeometry.SEGMENTS -> drawStroke(scope, samples, brush, ink, size, eraserPreview, dynamics.blend, dynamics.opaque)
+        }
+    }
+
+    private fun drawStroke(
+        scope: DrawScope,
+        samples: List<StylusSample>,
+        brush: BrushKind,
+        ink: Color,
+        size: BrushSize,
+        eraserPreview: Color?,
+        blend: BrushBlend,
+        opaque: Boolean,
+    ) {
+        if (samples.isEmpty()) return
         when {
-            dynamics.blend == BrushBlend.ERASE && eraserPreview == null ->
+            blend == BrushBlend.ERASE && eraserPreview == null ->
                 scope.drawSegments(samples, brush, size, Color.Black, BlendMode.Clear)
 
-            dynamics.blend == BrushBlend.ERASE ->
+            blend == BrushBlend.ERASE ->
                 scope.drawSegments(samples, brush, size, eraserPreview ?: Color.White, BlendMode.SrcOver)
 
-            dynamics.opaque -> scope.drawSegments(samples, brush, size, ink, BlendMode.SrcOver)
+            opaque -> scope.drawSegments(samples, brush, size, ink, BlendMode.SrcOver)
 
             else -> {
                 val layerPaint = Paint().apply {
-                    blendMode = if (dynamics.blend == BrushBlend.MULTIPLY) BlendMode.Multiply else BlendMode.SrcOver
+                    blendMode = if (blend == BrushBlend.MULTIPLY) BlendMode.Multiply else BlendMode.SrcOver
                 }
                 val canvas = scope.drawContext.canvas
                 canvas.saveLayer(bounds(samples, size), layerPaint)
@@ -98,6 +122,24 @@ class InkRenderer(private val engine: BrushEngine) {
         }
     }
 
+    private fun DrawScope.drawParticles(samples: List<StylusSample>, brush: BrushKind, size: BrushSize, color: Color) {
+        for (particle in samples) {
+            val style = engine.style(brush, particle, particle, size)
+            drawCircle(color.copy(alpha = color.alpha * style.alpha), radius = style.width / 2f, center = particle.position.toOffset())
+        }
+    }
+
+    private fun DrawScope.drawPolygon(samples: List<StylusSample>, color: Color) {
+        if (samples.size < 3) return
+        drawPath(samples.map { it.position }.toClosedPath(), color)
+    }
+
+    private fun DrawScope.drawRegion(region: RegionMask, color: Color) {
+        region.forEachSpan { y, startX, endX ->
+            drawRect(color, topLeft = Offset(startX.toFloat(), y.toFloat()), size = Size((endX - startX).toFloat(), 1f))
+        }
+    }
+
     private fun bounds(samples: List<StylusSample>, size: BrushSize): Rect {
         var minX = Float.MAX_VALUE
         var minY = Float.MAX_VALUE
@@ -118,6 +160,11 @@ class InkRenderer(private val engine: BrushEngine) {
     }
 }
 
-internal fun com.uhlalari.rabisco.core.domain.geometry.Vec2.toOffset() = Offset(x, y)
+internal fun Vec2.toOffset() = Offset(x, y)
 
 internal fun InkColor.toComposeColor() = Color(argb)
+
+internal fun List<Vec2>.toClosedPath(): Path = Path().apply {
+    forEachIndexed { index, point -> if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y) }
+    close()
+}

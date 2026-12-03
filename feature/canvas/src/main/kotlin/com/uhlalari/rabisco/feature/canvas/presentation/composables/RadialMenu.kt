@@ -69,7 +69,7 @@ internal fun RadialMenu(
         )
 
         val items: List<Pair<RadialItem, Boolean>> =
-            BrushKind.entries.map { RadialItem.Brush(it) to true } +
+            BrushKind.Toolbar.map { RadialItem.Brush(it) to true } +
                 listOf(RadialItem.Undo to canUndo, RadialItem.Redo to canRedo)
 
         items.forEachIndexed { index, (item, enabled) ->

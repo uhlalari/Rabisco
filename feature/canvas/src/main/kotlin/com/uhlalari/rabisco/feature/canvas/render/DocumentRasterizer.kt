@@ -21,6 +21,9 @@ class DocumentRasterizer(private val renderer: InkRenderer) {
     private var bitmap: ImageBitmap? = null
     private var baked: List<Stroke> = emptyList()
 
+    /** Último bitmap renderizado, para leitura de pixels (conta-gotas, balde, esfuminho). */
+    val current: ImageBitmap? get() = bitmap
+
     fun render(strokes: List<Stroke>, width: Int, height: Int): ImageBitmap {
         val current = bitmap?.takeIf { it.width == width && it.height == height }
         val target = current ?: ImageBitmap(width, height).also {
@@ -45,8 +48,15 @@ class DocumentRasterizer(private val renderer: InkRenderer) {
     }
 
     companion object {
-        /** Gera um bitmap final, opaco, com o papel branco por baixo da tinta. */
-        fun flatten(renderer: InkRenderer, strokes: List<Stroke>, width: Int, height: Int, paper: Color): ImageBitmap {
+        /** Gera um bitmap final, opaco: papel branco, tinta e, por cima, o contorno do desenho de colorir. */
+        fun flatten(
+            renderer: InkRenderer,
+            strokes: List<Stroke>,
+            width: Int,
+            height: Int,
+            paper: Color,
+            lineArt: ImageBitmap? = null,
+        ): ImageBitmap {
             val ink = DocumentRasterizer(renderer).render(strokes, width, height)
             val output = ImageBitmap(width, height)
             CanvasDrawScope().draw(
@@ -57,6 +67,7 @@ class DocumentRasterizer(private val renderer: InkRenderer) {
             ) {
                 drawRect(paper)
                 drawImage(ink)
+                lineArt?.let { drawImage(it) }
             }
             return output
         }
